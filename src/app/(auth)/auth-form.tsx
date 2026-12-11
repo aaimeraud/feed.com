@@ -2,10 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { c } from "@/components/apple/tokens";
 import { authClient } from "@/lib/auth/client";
 
-// Deliberately plain: the real design comes with the UI PR.
-const input = "w-full rounded-md border px-3 py-2 bg-transparent";
+// iOS "inset grouped" form: fields stacked in one rounded card, separated by hairlines.
+// 17px text: below 16px, iOS Safari zooms in when a field gets focus.
+const input = `w-full bg-transparent px-4 py-3.5 text-[17px] outline-none placeholder:text-[#3c3c43]/30 dark:placeholder:text-[#ebebf5]/30 ${c.label}`;
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
@@ -40,36 +42,39 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4 w-full max-w-sm">
-      {mode === "signup" && (
-        <label className="flex flex-col gap-1">
-          Username
-          <input name="username" required minLength={3} maxLength={30} pattern="[A-Za-z0-9_.]+" autoComplete="username" className={input} />
+    <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-4">
+      <div className={`divide-y overflow-hidden rounded-2xl bg-white/70 dark:bg-white/10 ${c.divide}`}>
+        {mode === "signup" && (
+          <label className="block">
+            <span className="sr-only">Username</span>
+            <input name="username" placeholder="Username" required minLength={3} maxLength={30} pattern="[A-Za-z0-9_.]+" autoComplete="username" autoCapitalize="none" className={input} />
+          </label>
+        )}
+        <label className="block">
+          <span className="sr-only">Email</span>
+          <input name="email" type="email" placeholder="Email" required autoComplete="email" autoCapitalize="none" className={input} />
         </label>
-      )}
-      <label className="flex flex-col gap-1">
-        Email
-        <input name="email" type="email" required autoComplete="email" className={input} />
-      </label>
-      <label className="flex flex-col gap-1">
-        Password
-        <input
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          maxLength={128}
-          autoComplete={mode === "signup" ? "new-password" : "current-password"}
-          className={input}
-        />
-      </label>
+        <label className="block">
+          <span className="sr-only">Password</span>
+          <input
+            name="password"
+            type="password"
+            placeholder={mode === "signup" ? "Password (8+ characters)" : "Password"}
+            required
+            minLength={8}
+            maxLength={128}
+            autoComplete={mode === "signup" ? "new-password" : "current-password"}
+            className={input}
+          />
+        </label>
+      </div>
       {error && (
-        <p role="alert" className="text-red-700 dark:text-red-400">
+        <p role="alert" className="px-1 text-[15px] text-[#ff3b30]">
           {error}
         </p>
       )}
-      <button type="submit" disabled={pending} className="rounded-md border px-3 py-2 font-bold disabled:opacity-50">
-        {pending ? "…" : mode === "signup" ? "Create account" : "Log in"}
+      <button type="submit" disabled={pending} className="glass-tint mt-2 rounded-full py-3.5 text-[17px] font-semibold transition active:scale-[0.98] disabled:opacity-60">
+        {pending ? "One moment…" : mode === "signup" ? "Create Account" : "Log In"}
       </button>
     </form>
   );
