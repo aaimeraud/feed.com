@@ -3,7 +3,10 @@ import type { NextConfig } from "next";
 // const isDev = process.env.NODE_ENV === 'development';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Dev only: lets a phone open the dev server through an ngrok tunnel.
+  allowedDevOrigins: ["*.ngrok-free.dev", "*.ngrok-free.app"],
+  // The dev badge overlaps the app tab bar and toolbars on phones (errors still show as an overlay).
+  devIndicators: false,
   images: {
     // Security: Use object-based remotePatterns instead of strings
     // Be specific about protocols, hostnames, and paths
