@@ -95,7 +95,8 @@ export function ItemScreen({ page, opened, now, filter, view, header }: Props) {
 
   return (
     <>
-      {header}
+      {/* Its own fragment: the header comes from the server and may still be loading, and React then takes it for a list item without a key. */}
+      <>{header}</>
       {items.length === 0 ? (
         <EmptyState {...emptyState(filter, reader.feeds.length > 0)} />
       ) : (
