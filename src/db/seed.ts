@@ -1,6 +1,6 @@
 import { inArray } from "drizzle-orm";
 import { SUGGESTED_FEEDS } from "@/lib/reader/suggestions";
-import { refreshStaleFeeds } from "@/lib/rss/ingest";
+import { refreshStaleFeeds, STALE_AFTER_MS } from "@/lib/rss/ingest";
 import { db } from "./index";
 import { feeds, items } from "./schema";
 
@@ -32,14 +32,19 @@ async function main() {
     // A feed that someone already follows must become a demo feed too,
     // or the daily refresh would drop it once they unfollow it.
     .onConflictDoUpdate({ target: feeds.url, set: { isDemo: true } })
-    .returning({ id: feeds.id, url: feeds.url });
+    .returning({ id: feeds.id });
   console.log(`Added ${(await db.$count(feeds)) - before} feed(s).`);
 
   const ids = landing.map((f) => f.id);
   await refreshStaleFeeds(ids);
   const filled = await db.selectDistinct({ feedId: items.feedId }).from(items).where(inArray(items.feedId, ids));
-  const empty = landing.filter((f) => !filled.some((row) => row.feedId === f.id));
-  if (empty.length > 0) throw new Error(`No article for ${empty.map((f) => f.url).join(", ")}`);
+  const stored = await db.select().from(feeds).where(inArray(feeds.id, ids));
+  const empty = stored.filter((f) => !filled.some((row) => row.feedId === f.id));
+  if (empty.length > 0) {
+    const reasons = empty.map((f) => `${f.url}: ${f.lastError ?? "no article in the feed"}`).join("\n");
+    // A feed just tried, even in vain, is not downloaded again before then.
+    throw new Error(`No article for:\n${reasons}\nWait ${STALE_AFTER_MS / 60_000} minutes before running the seed again.`);
+  }
 
   process.exit(0);
 }
