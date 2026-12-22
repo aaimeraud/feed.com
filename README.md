@@ -32,6 +32,10 @@ $ bun dev
 - After changing the schema: `bun run db:generate` (writes a migration in `drizzle/`), then `bun run db:migrate`
 - Browse the data: `bun run db:studio`
 
+## Scheduled refresh
+
+Feeds refresh when someone opens the app. `vercel.json` also schedules `/api/cron/refresh` once a day ([Vercel Cron](https://vercel.com/docs/cron-jobs)), the most the free plan allows. Set `CRON_SECRET` in the Vercel project first: without it, the route refuses every call.
+
 ## Checks
 
 - Lint: `bun run lint`

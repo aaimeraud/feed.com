@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, FolderPlus, LogOut, Plus } from "lucide-react";
+import { ChevronRight, FolderPlus, LogOut, Plus, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Avatar, GroupedList, ListRow, toast } from "@/design-system";
@@ -80,9 +80,10 @@ function FeedRow({ feed }: { feed: ReaderFeed }) {
       onClick={() => router.push(`/feeds/${feed.id}`)}
       leading={<FeedAvatar feed={feed} size="size-10" />}
       title={feed.title}
-      subtitle={feed.platform.label}
+      subtitle={feed.broken ? "Couldn't be refreshed" : feed.platform.label}
       trailing={
         <span className="flex items-center gap-1 text-subhead text-secondary">
+          {feed.broken && <TriangleAlert className="mr-1 size-4 text-destructive" />}
           {unread > 0 && unread}
           <ChevronRight className="size-4 opacity-60" />
         </span>

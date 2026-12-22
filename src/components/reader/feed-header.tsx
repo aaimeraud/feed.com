@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Pause, Pencil, Play } from "lucide-react";
+import { ExternalLink, Pause, Pencil, Play, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BackButton, Button, buttonClasses, IconButton } from "@/design-system";
@@ -26,6 +26,12 @@ export function FeedHeader({ feed, latest }: { feed: ReaderFeed; latest?: Reader
         <h1 className="mt-5 text-large-title font-bold text-label">{feed.title}</h1>
         <p className="mt-1 text-subhead text-secondary">{feed.platform.label}</p>
         {feed.description && <p className="mt-3 max-w-md whitespace-pre-line text-subhead text-label">{feed.description}</p>}
+        {feed.broken && (
+          <p className="mt-4 flex max-w-md items-start gap-2 rounded-2xl bg-card px-4 py-3 text-left text-subhead text-label">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
+            We couldn&apos;t refresh this feed, so new articles may be missing. We&apos;ll keep trying.
+          </p>
+        )}
         <div className="mt-5 flex items-center gap-3">
           {latest?.audioUrl && (
             <Button onClick={() => void player.toggle(latest)}>

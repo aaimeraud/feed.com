@@ -1,6 +1,6 @@
-import { and, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, eq, exists, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { feeds, items } from "@/db/schema";
+import { feeds, items, subscriptions } from "@/db/schema";
 import { discoverFeedUrls, looksLikeHtml } from "./discover";
 import { parseFeed, type ParsedFeed } from "./parse";
 import { safeFetch } from "./safe-fetch";
@@ -11,6 +11,8 @@ export type Feed = typeof feeds.$inferSelect;
 export const STALE_AFTER_MS = 15 * 60 * 1000;
 // Guards against huge feeds that list their whole history.
 const MAX_ITEMS_PER_FETCH = 200;
+// Enough to be quick, few enough to spare the network and the database.
+const PARALLEL_FETCHES = 10;
 
 export class FeedNotFoundError extends Error {
   name = "FeedNotFoundError";
@@ -22,7 +24,11 @@ export class FeedNotFoundError extends Error {
  */
 export async function addFeedByUrl(input: string): Promise<Feed> {
   const existing = await db.query.feeds.findFirst({ where: eq(feeds.url, input) });
-  if (existing) return existing;
+  if (existing) {
+    // Stored long ago, or a demo feed never fetched: without this, a new follower could see an empty feed.
+    await refreshStaleFeeds([existing.id]);
+    return existing;
+  }
 
   const { feedUrl, parsed } = await resolveFeed(input);
 
@@ -77,20 +83,49 @@ export async function refreshFeed(feed: Feed): Promise<void> {
   }
 }
 
-/** Refreshes, in parallel, the given feeds that were not fetched recently. */
-export async function refreshStaleFeeds(feedIds: string[]): Promise<void> {
-  if (feedIds.length === 0) return;
-  const staleBefore = new Date(Date.now() - STALE_AFTER_MS);
+const isStale = () => or(isNull(feeds.lastFetchedAt), lt(feeds.lastFetchedAt, new Date(Date.now() - STALE_AFTER_MS)));
+
+/** Refreshes the given feeds that were not fetched recently. Returns how many new items arrived. */
+export async function refreshStaleFeeds(feedIds: string[]): Promise<{ newItems: number }> {
+  if (feedIds.length === 0) return { newItems: 0 };
   const stale = await db
     .select()
     .from(feeds)
-    .where(
-      and(
-        inArray(feeds.id, feedIds),
-        or(isNull(feeds.lastFetchedAt), lt(feeds.lastFetchedAt, staleBefore)),
-      ),
-    );
-  await Promise.all(stale.map(refreshFeed));
+    .where(and(inArray(feeds.id, feedIds), isStale()));
+  if (stale.length === 0) return { newItems: 0 };
+
+  const staleIds = stale.map((feed) => feed.id);
+  const before = await countItems(staleIds);
+  await refreshAll(stale);
+  return { newItems: (await countItems(staleIds)) - before };
+}
+
+/**
+ * For the scheduled task: refreshes every feed someone uses, those waiting the longest first.
+ * Stops before `budgetMs`, as the host kills functions that run too long; what is left
+ * will come first next time.
+ */
+export async function refreshFollowedFeeds({ budgetMs }: { budgetMs: number }): Promise<{ due: number; refreshed: number }> {
+  const due = await db
+    .select()
+    .from(feeds)
+    .where(and(isStale(), or(eq(feeds.isDemo, true), exists(db.select({ id: subscriptions.id }).from(subscriptions).where(eq(subscriptions.feedId, feeds.id))))))
+    .orderBy(sql`${feeds.lastFetchedAt} asc nulls first`);
+  return { due: due.length, refreshed: await refreshAll(due, Date.now() + budgetMs) };
+}
+
+/** Refreshes feeds a few at a time, until the deadline. Returns how many were tried. */
+async function refreshAll(list: Feed[], deadline = Infinity): Promise<number> {
+  let next = 0;
+  const worker = async () => {
+    while (next < list.length && Date.now() < deadline) await refreshFeed(list[next++]);
+  };
+  await Promise.all(Array.from({ length: PARALLEL_FETCHES }, worker));
+  return next;
+}
+
+async function countItems(feedIds: string[]): Promise<number> {
+  return db.$count(items, inArray(items.feedId, feedIds));
 }
 
 async function resolveFeed(input: string): Promise<{ feedUrl: URL; parsed: ParsedFeed }> {
