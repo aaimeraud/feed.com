@@ -286,6 +286,21 @@
     transition-duration: 150ms;
   }
 
+  /* Toast: rises from the bottom, and follows the finger while swiped away. */
+  .toast {
+    transform: translate(var(--toast-swipe-movement-x, 0), var(--toast-swipe-movement-y, 0));
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
+  }
+  .toast[data-swiping] {
+    transition: none;
+  }
+  .toast:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
   /* Selection pill sliding between tabs (moving on screen = ease-in-out). */
   .tab-pill {
     transition: transform 280ms var(--ease-in-out);
@@ -350,7 +365,7 @@ html[data-input="keyboard"] :is(.sheet, .dialog, .backdrop) {
     animation-name: ds-fade;
     animation-delay: 0ms;
   }
-  :is(.sheet, .dialog):is([data-starting-style], [data-ending-style]) {
+  :is(.sheet, .dialog, .toast):is([data-starting-style], [data-ending-style]) {
     transform: none;
   }
   .tab-pill {

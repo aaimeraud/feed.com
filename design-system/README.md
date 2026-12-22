@@ -66,6 +66,7 @@ import { Button, IconButton, buttonClasses } from "../design-system";
 | `BackButton` | Glass "‹ Back" pill, also used by `Sheet` |
 | `Sheet` | Full-screen sheet with a Back button (reader, detail view) |
 | `Dialog` | Centred glass dialog |
+| `Toaster`, `toast` | Short messages at the bottom: `toast.show("Saved")`, `toast.error("Couldn't save")` |
 | `GlassPanel` | Large glass panel for landing or sign-in screens |
 | `EmptyState` | Icon, title and sentence for an empty list |
 | `CountBadge`, `Kbd`, `Dot` | Red counter, keyboard key, unread dot |
