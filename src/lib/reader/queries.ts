@@ -179,9 +179,13 @@ export async function getLatestItems(feedIds: string[], limit = 30) {
       feedTitle: sql<string>`coalesce(${feeds.title}, ${feeds.url})`,
       title: items.title,
       link: items.link,
+      author: items.author,
       summary: items.summary,
       imageUrl: items.imageUrl,
+      audioUrl: items.audioUrl,
+      durationSeconds: items.durationSeconds,
       publishedAt: items.publishedAt,
+      sortDate: sql<Date>`${sortDate}`.mapWith(items.createdAt),
     })
     .from(items)
     .innerJoin(feeds, eq(feeds.id, items.feedId))
