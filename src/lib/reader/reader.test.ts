@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createFeed, createUser, resetDatabase } from "../../../tests/db";
 import { createFolder, deleteFolder, renameFolder } from "./folders";
 import { markAllRead, setRead, setStarred } from "./items";
-import { getItems, getPublicProfile, getSidebar } from "./queries";
+import { getItem, getItems, getPublicProfile, getSidebar } from "./queries";
 import { subscribe, unsubscribe, updateSubscription } from "./subscriptions";
 
 /*
@@ -168,10 +168,44 @@ describe("pagination", () => {
     expect(seen[0]).toBe("big item 119");
   });
 
+  // Regression: items saved at the same instant were skipped between two pages.
+  it("returns every undated item exactly once", async () => {
+    const { alice } = await setup();
+    // One insert statement: every item gets the same created_at, microseconds included.
+    const undated = await createFeed("undated", 120, { dated: false });
+    await subscribe(alice.id, { url: undated.feed.url });
+
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    do {
+      const page = await getItems(alice.id, { feedId: undated.feed.id, cursor });
+      seen.push(...page.items.map((i) => i.id));
+      cursor = page.nextCursor;
+    } while (cursor);
+
+    expect(seen).toHaveLength(120);
+    expect(new Set(seen).size).toBe(120);
+  });
+
   it("ignores a malformed cursor", async () => {
     const { alice, movies } = await setup();
     await subscribe(alice.id, { url: movies.feed.url });
     expect((await getItems(alice.id, { cursor: "garbage" })).items).toHaveLength(3);
+  });
+});
+
+describe("getItem", () => {
+  it("returns the item for a subscriber", async () => {
+    const { alice, movies } = await setup();
+    await subscribe(alice.id, { url: movies.feed.url });
+    const [first] = movies.items;
+    expect(await getItem(alice.id, first.id)).toMatchObject({ id: first.id, title: first.title });
+  });
+
+  it("returns null for someone who does not follow the feed", async () => {
+    const { alice, bob, movies } = await setup();
+    await subscribe(alice.id, { url: movies.feed.url });
+    expect(await getItem(bob.id, movies.items[0].id)).toBeNull();
   });
 });
 

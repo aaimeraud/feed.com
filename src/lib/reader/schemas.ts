@@ -41,6 +41,17 @@ export const createFolderInput = z.object({ name: folderName });
 export const renameFolderInput = z.object({ folderId: id, name: folderName });
 export const folderIdInput = z.object({ folderId: id });
 
+/** Which articles a screen lists. Comes from the query string of /api/items, so everything is text. */
+const flag = z.enum(["1"]).optional().transform(Boolean);
+export const itemsQuery = z.object({
+  feedId: id.optional(),
+  folderId: id.optional(),
+  starred: flag,
+  unreadOnly: flag,
+  cursor: z.string().max(100).optional(),
+});
+export const itemIdParam = id;
+
 export const setReadInput = z.object({ itemId: id, read: z.boolean() });
 export const setStarredInput = z.object({ itemId: id, starred: z.boolean() });
 export const markAllReadInput = z.object({ feedId: id.optional(), folderId: id.optional() });

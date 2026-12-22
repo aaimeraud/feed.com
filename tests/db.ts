@@ -23,7 +23,7 @@ export async function createUser(handle: string) {
  * A feed already stored with `count` items, so tests never hit the network:
  * addFeedByUrl() finds the existing row by URL and does not fetch it.
  */
-export async function createFeed(slug: string, count = 3) {
+export async function createFeed(slug: string, count = 3, { dated = true } = {}) {
   const [feed] = await db
     .insert(feeds)
     .values({ url: `https://example.test/${slug}.xml`, title: `Feed ${slug}`, lastFetchedAt: new Date() })
@@ -36,7 +36,7 @@ export async function createFeed(slug: string, count = 3) {
         guid: `${slug}-${i}`,
         title: `${slug} item ${i}`,
         // Spread one minute apart so ordering is predictable.
-        publishedAt: new Date(Date.UTC(2026, 0, 1, 12, i)),
+        publishedAt: dated ? new Date(Date.UTC(2026, 0, 1, 12, i)) : null,
       })),
     )
     .returning();

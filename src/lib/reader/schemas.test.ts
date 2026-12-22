@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createFolderInput, subscribeInput, updateSubscriptionInput } from "./schemas";
+import { createFolderInput, itemsQuery, subscribeInput, updateSubscriptionInput } from "./schemas";
 
 describe("subscribeInput", () => {
   it.each([
@@ -37,5 +37,16 @@ describe("updateSubscriptionInput", () => {
       customTitle: "  ",
     });
     expect(input.customTitle).toBeNull();
+  });
+});
+
+describe("itemsQuery", () => {
+  it("reads a flag as true when it is \"1\" and false when missing", () => {
+    expect(itemsQuery.parse({ starred: "1", unreadOnly: "1" })).toMatchObject({ starred: true, unreadOnly: true });
+    expect(itemsQuery.parse({})).toMatchObject({ starred: false, unreadOnly: false });
+  });
+
+  it.each([{ starred: "0" }, { unreadOnly: "0" }, { feedId: "1 or 1=1" }, { folderId: "nope" }])("refuses %j", (query) => {
+    expect(itemsQuery.safeParse(query).success).toBe(false);
   });
 });
