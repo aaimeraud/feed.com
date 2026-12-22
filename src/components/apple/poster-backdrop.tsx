@@ -18,14 +18,14 @@ async function demoPictures(count: number): Promise<string[]> {
 export async function PosterBackdrop() {
   const pictures = await demoPictures(40);
   return (
-    <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden bg-[#f2f2f7] dark:bg-black">
-      <div className="absolute -inset-8 grid -rotate-6 scale-110 grid-cols-4 gap-3 opacity-90 sm:grid-cols-6 lg:grid-cols-8">
+    <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden bg-canvas">
+      <div className="enter-fade-slow absolute -inset-8 grid -rotate-6 scale-110 grid-cols-4 gap-3 opacity-90 sm:grid-cols-6 lg:grid-cols-8">
         {pictures.map((src, index) => (
           <img key={`${src}-${index}`} src={src} alt="" loading="lazy" className="aspect-[2/3] w-full rounded-xl object-cover" />
         ))}
       </div>
       {/* Wash so the text on top stays readable in both themes */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#f2f2f7]/40 via-[#f2f2f7]/70 to-[#f2f2f7] dark:from-black/40 dark:via-black/70 dark:to-black" />
+      <div className="absolute inset-0 bg-gradient-to-b from-canvas/40 via-canvas/70 to-canvas" />
     </div>
   );
 }
