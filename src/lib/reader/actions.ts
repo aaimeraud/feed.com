@@ -46,8 +46,8 @@ export async function subscribeAction(input: unknown) {
   return run(async () => {
     const { url, folderId } = schemas.subscribeInput.parse(input);
     try {
-      const { id } = await subscriptions.subscribe(user.id, { url, folderId });
-      return { subscriptionId: id };
+      const { id, feedId } = await subscriptions.subscribe(user.id, { url, folderId });
+      return { subscriptionId: id, feedId };
     } catch (error) {
       // Network or parsing failures: the address is most likely not a feed.
       if (error instanceof ReaderError || error instanceof UnsafeUrlError || error instanceof FeedNotFoundError) {
@@ -56,6 +56,14 @@ export async function subscribeAction(input: unknown) {
       console.error(`Subscribing to ${url} failed:`, error);
       throw new FeedNotFoundError("We couldn't read a feed at this address");
     }
+  });
+}
+
+export async function followSuggestionsAction(input: unknown) {
+  const user = await requireUser();
+  return run(async () => {
+    const { urls } = schemas.followSuggestionsInput.parse(input);
+    return subscriptions.subscribeToAll(user.id, urls);
   });
 }
 

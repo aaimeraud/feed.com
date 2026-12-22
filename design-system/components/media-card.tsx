@@ -41,10 +41,7 @@ export function MediaCard({ title, eyebrow, meta, image, fallbackIcon: Icon = Ne
             // eslint-disable-next-line @next/next/no-img-element -- plain <img> so the kit works outside Next.js too
             <img src={image} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
           ) : (
-            <div className="flex size-full flex-col justify-between p-4">
-              <Icon className="size-5 text-secondary" />
-              <p className="line-clamp-5 text-subhead font-semibold leading-snug text-label">{title}</p>
-            </div>
+            <Icon className="absolute inset-0 m-auto size-10 text-secondary opacity-60" strokeWidth={1.5} />
           )}
         </div>
         <div className="flex flex-1 flex-col p-3">

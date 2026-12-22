@@ -7,7 +7,7 @@ The design system of RRSS, ready to copy into another project: Apple-style colou
 - React 18 or 19
 - [Tailwind CSS v4](https://tailwindcss.com/docs/installation)
 - [lucide-react](https://lucide.dev/guide/packages/lucide-react) for icons
-- [Base UI](https://base-ui.com/react/overview/quick-start) for the behaviour of `Dialog`, `Sheet` and `TextField` (focus, scroll lock, labels)
+- [Base UI](https://base-ui.com/react/overview/quick-start) for the behaviour of `Dialog`, `ConfirmDialog`, `Sheet`, `Toaster` and `TextField` (focus, scroll lock, labels)
 - [cva](https://cva.style/docs) for the variants of `Button` and `IconButton`
 
 ```sh
@@ -54,7 +54,7 @@ import { Button, IconButton, buttonClasses } from "../design-system";
 
 | Component | What it is |
 | --- | --- |
-| `Button`, `buttonClasses` | Pill button: `primary` (blue glass), `glass`, `plain`, `destructive`; sizes `md`, `lg` (full width) |
+| `Button`, `buttonClasses` | Pill button: `primary` (blue glass), `glass`, `plain`, `destructive`, `plain-destructive`; sizes `md`, `lg` (full width) |
 | `IconButton`, `IconButtonGroup` | Round icon button (`glass`, `dark` for pictures, `plain` inside a group) |
 | `Chips` | Row of filter pills |
 | `TabBar` | Floating glass tab bar: bottom on phones, top from 768px, sliding selection |
@@ -62,10 +62,11 @@ import { Button, IconButton, buttonClasses } from "../design-system";
 | `Avatar`, `Monogram` | Round picture, or the first letter centred, with an optional corner icon |
 | `LargeTitle`, `StickyHeading` | Screen title and section headings that stay on top while scrolling |
 | `GroupedList`, `ListRow` | iOS settings-style list |
-| `FieldGroup`, `TextField`, `FieldError` | iOS-style form fields and error message |
+| `FieldGroup`, `TextField`, `SelectField`, `FieldError` | iOS-style form fields and error message |
 | `BackButton` | Glass "‹ Back" pill, also used by `Sheet` |
 | `Sheet` | Full-screen sheet with a Back button (reader, detail view) |
 | `Dialog` | Centred glass dialog |
+| `ConfirmDialog` | Asks before something that can't be undone |
 | `Toaster`, `toast` | Short messages at the bottom: `toast.show("Saved")`, `toast.error("Couldn't save")` |
 | `GlassPanel` | Large glass panel for landing or sign-in screens |
 | `EmptyState` | Icon, title and sentence for an empty list |

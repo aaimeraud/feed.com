@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createFeed, createUser, resetDatabase } from "../../../tests/db";
 import { createFolder, deleteFolder, renameFolder } from "./folders";
 import { markAllRead, setRead, setStarred } from "./items";
 import { getItem, getItems, getPublicProfile, getSidebar } from "./queries";
-import { subscribe, unsubscribe, updateSubscription } from "./subscriptions";
+import { subscribe, subscribeToAll, unsubscribe, updateSubscription } from "./subscriptions";
 
 /*
  * Integration tests: real SQL against the test database. They check the most
@@ -223,5 +223,28 @@ describe("public profile", () => {
 
   it("returns null for an unknown user", async () => {
     expect(await getPublicProfile("nobody")).toBeNull();
+  });
+});
+
+describe("subscribeToAll", () => {
+  // .test domains never exist (RFC 6761): this feed can't be reached, with or without a network.
+  const unreachable = "https://unreachable.test/feed.xml";
+
+  beforeEach(() => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    return () => log.mockRestore();
+  });
+
+  it("follows the others when one feed can't be reached or is already followed", async () => {
+    const { alice, movies, music } = await setup();
+    await subscribe(alice.id, { url: movies.feed.url });
+
+    expect(await subscribeToAll(alice.id, [movies.feed.url, music.feed.url, unreachable])).toEqual({ failed: 1 });
+    expect((await getSidebar(alice.id)).subscriptions.map((s) => s.feedId).sort()).toEqual([movies.feed.id, music.feed.id].sort());
+  });
+
+  it("fails when no feed could be followed", async () => {
+    const { alice } = await setup();
+    await expect(subscribeToAll(alice.id, [unreachable])).rejects.toThrow("We couldn't reach these feeds");
   });
 });

@@ -14,6 +14,7 @@ export const buttonClasses = cva(
         glass: "glass text-tint",
         plain: "text-tint",
         destructive: "glass text-destructive",
+        "plain-destructive": "text-destructive",
       },
       size: {
         md: "px-5 py-2.5 text-subhead",
