@@ -1,0 +1,17 @@
+# Local development database only. Production uses a hosted Postgres (Neon).
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: feed
+      POSTGRES_PASSWORD: feed
+      POSTGRES_DB: feed
+    # 5433 on the host: 5432 is often taken by a Postgres installed on the machine.
+    ports:
+      - "5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
