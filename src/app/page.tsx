@@ -13,13 +13,22 @@ export const metadata: Metadata = {
   description: "Follow Letterboxd diaries, SoundCloud artists and any RSS feed in one beautiful reader.",
 };
 
-/** The example feeds; none if the database is unreachable, so that the page still opens. */
+// The database driver waits 30 s before giving up, and the poster wall then waits as long again.
+const FEEDS_TIMEOUT_MS = 3_000;
+
+/** The example feeds; none if the database fails or is too slow, so that the page still opens. */
 async function landingFeeds() {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooSlow = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`No answer after ${FEEDS_TIMEOUT_MS} ms`)), FEEDS_TIMEOUT_MS);
+  });
   try {
-    return await getLandingFeeds();
+    return await Promise.race([getLandingFeeds(), tooSlow]);
   } catch (error) {
     console.error("landing page: could not load the example feeds", error);
     return [];
+  } finally {
+    clearTimeout(timer);
   }
 }
 
