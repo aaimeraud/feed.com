@@ -36,6 +36,10 @@ $ bun dev
 
 Feeds refresh when someone opens the app. `vercel.json` also schedules `/api/cron/refresh` once a day ([Vercel Cron](https://vercel.com/docs/cron-jobs)), the most the free plan allows. Set `CRON_SECRET` in the Vercel project first: without it, the route refuses every call.
 
+## Production
+
+The app runs on Vercel in Dublin (`regions` in `vercel.json`), next to its Supabase database in Ireland: a page makes several queries, and each one would otherwise cross the Atlantic. If the database moves, move the region too.
+
 ## Checks
 
 - Lint: `bun run lint`
