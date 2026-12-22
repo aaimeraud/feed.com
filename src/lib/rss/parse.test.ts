@@ -71,6 +71,19 @@ describe("parseFeed", () => {
     ]);
   });
 
+  it("reads the feed description, audio files and durations", async () => {
+    const track = (guid: number, duration: string, type = "audio/mpeg") =>
+      `<item><guid>${guid}</guid><enclosure type="${type}" url="/t${guid}.mp3" length="1"/><itunes:duration>${duration}</itunes:duration></item>`;
+    const feed = await parseFeed(
+      rss(`<description>Paris\nBeats</description>${track(1, "00:01:42")}${track(2, "1:42")}${track(3, "102")}${track(4, "soon")}${track(5, "0", "image/png")}`),
+      feedUrl,
+    );
+    expect(feed.description).toBe("Paris\nBeats");
+    expect(feed.items.map((i) => i.durationSeconds)).toEqual([102, 102, 102, null, null]);
+    expect(feed.items[0].audioUrl).toBe("https://example.com/t1.mp3");
+    expect(feed.items[4].audioUrl).toBeNull();
+  });
+
   it("keeps line breaks in summaries", async () => {
     const feed = await parseFeed(
       rss(`<item><guid>1</guid><description>First   line

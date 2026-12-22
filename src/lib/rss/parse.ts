@@ -6,7 +6,7 @@ type MediaElement = { $?: { url?: string; medium?: string; type?: string } };
 type CustomItem = {
   // Atom entries carry their unique id in <id>, which rss-parser exposes as `id`.
   id?: string;
-  itunes?: { image?: string };
+  itunes?: { image?: string; duration?: string };
   mediaThumbnail?: MediaElement;
   mediaContent?: MediaElement[];
 };
@@ -31,10 +31,13 @@ export type ParsedItem = {
   publishedAt: Date | null;
   summary: string | null;
   imageUrl: string | null;
+  audioUrl: string | null;
+  durationSeconds: number | null;
 };
 
 export type ParsedFeed = {
   title: string | null;
+  description: string | null;
   siteUrl: string | null;
   imageUrl: string | null;
   items: ParsedItem[];
@@ -46,6 +49,7 @@ export async function parseFeed(xml: string, feedUrl: URL): Promise<ParsedFeed> 
 
   return {
     title: clean(output.title),
+    description: summarize(output.description ?? output.itunes?.summary),
     siteUrl: absoluteHttpUrl(output.link, feedUrl),
     imageUrl: absoluteHttpUrl(output.image?.url ?? output.itunes?.image, feedUrl),
     items: output.items.map((item) => {
@@ -59,6 +63,8 @@ export async function parseFeed(xml: string, feedUrl: URL): Promise<ParsedFeed> 
         publishedAt,
         summary: summarize(item.contentSnippet ?? item.summary),
         imageUrl: findImage(item, feedUrl),
+        audioUrl: item.enclosure?.type?.startsWith("audio/") ? absoluteHttpUrl(item.enclosure.url, feedUrl) : null,
+        durationSeconds: parseDuration(item.itunes?.duration),
       };
     }),
   };
@@ -126,6 +132,15 @@ function cleanMultiline(value: string | undefined): string | null {
 function clean(value: string | undefined): string | null {
   const trimmed = value?.replace(/\s+/g, " ").trim();
   return trimmed ? trimmed : null;
+}
+
+/** Feeds write durations as "102" (seconds), "1:42" or "00:01:42". */
+function parseDuration(value: string | undefined): number | null {
+  const text = value?.trim();
+  if (!text || !/^\d+(:\d{1,2}){0,2}$/.test(text)) return null;
+  const seconds = text.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+  // Zero means "unknown". The upper bound keeps absurd values out of the integer column.
+  return seconds > 0 && seconds < 1_000_000 ? seconds : null;
 }
 
 function toDate(value: string | undefined): Date | null {

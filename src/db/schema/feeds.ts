@@ -23,6 +23,8 @@ export const feeds = pgTable("feeds", {
   id: uuid("id").primaryKey().defaultRandom(),
   url: text("url").notNull().unique(),
   title: text("title"),
+  // The author's own words: an artist bio, a blog tagline.
+  description: text("description"),
   siteUrl: text("site_url"),
   imageUrl: text("image_url"),
   // Demo feeds are shown on the landing page to visitors without an account.
@@ -85,6 +87,9 @@ export const items = pgTable(
     // Plain text only: feed HTML is never rendered, to avoid XSS.
     summary: text("summary"),
     imageUrl: text("image_url"),
+    // Music and podcasts: the file to play, and how long it lasts.
+    audioUrl: text("audio_url"),
+    durationSeconds: integer("duration_seconds"),
     ...timestamps,
   },
   (t) => [
