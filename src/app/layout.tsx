@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: { default: "AimeRSS", template: "%s | AimeRSS" },
-  description: "A collection of RSS feeds from Letterboxd and Soundcloud",
+  description: "Follow Letterboxd diaries, SoundCloud artists and any RSS feed in one beautiful reader.",
   keywords: ["RSS", "feeds", "Letterboxd", "Soundcloud", "movies", "music"],
   authors: [{ name: "Daniel" }],
   openGraph: {
@@ -59,7 +59,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex justify-center max-w-5xl mx-auto px-10 bg-blue-200 selection:bg-blue-700 selection:text-blue-50 text-blue-700  dark:bg-emerald-950 dark:text-emerald-300 dark:selection:text-emerald-700 dark:selection:bg-emerald-50">
+      <body className="min-h-full bg-[#f2f2f7] text-black selection:bg-[#007aff]/25 dark:bg-black dark:text-white">
         {children}
       </body>
     </html>
