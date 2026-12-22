@@ -21,7 +21,7 @@ $ bun run db:up                # local Postgres in Docker (port 5433)
 
 $ bun run db:migrate           # create the tables
 
-$ bun run db:seed              # add the demo feeds
+$ bun run db:seed              # add the demo feeds and fetch the example articles
 
 $ bun dev
 ```
