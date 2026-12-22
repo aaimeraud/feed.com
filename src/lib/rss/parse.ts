@@ -6,14 +6,21 @@ type MediaElement = { $?: { url?: string; medium?: string; type?: string } };
 type CustomItem = {
   // Atom entries carry their unique id in <id>, which rss-parser exposes as `id`.
   id?: string;
+  // <summary> as plain text (see customFields).
+  summarySnippet?: string;
   itunes?: { image?: string; duration?: string };
   mediaThumbnail?: MediaElement;
   mediaContent?: MediaElement[];
 };
 
+// Many Atom feeds put HTML in <summary>, and rss-parser only makes a text version of <content>
+// by itself. A separate constant because its types don't list includeSnippet, though it exists.
+const withSnippet = { keepArray: false, includeSnippet: true };
+
 const parser = new Parser<Record<string, never>, CustomItem>({
   customFields: {
     item: [
+      ["summary", "summary", withSnippet],
       ["media:thumbnail", "mediaThumbnail"],
       ["media:content", "mediaContent", { keepArray: true }],
     ],
@@ -61,7 +68,7 @@ export async function parseFeed(xml: string, feedUrl: URL): Promise<ParsedFeed> 
         link,
         author: clean(item.creator),
         publishedAt,
-        summary: summarize(item.contentSnippet ?? item.summary),
+        summary: summarize(item.contentSnippet ?? item.summarySnippet ?? withoutTags(item.summary)),
         imageUrl: findImage(item, feedUrl),
         audioUrl: item.enclosure?.type?.startsWith("audio/") ? absoluteHttpUrl(item.enclosure.url, feedUrl) : null,
         durationSeconds: parseDuration(item.itunes?.duration),
@@ -98,13 +105,18 @@ function findImage(item: CustomItem & Parser.Item, base: URL): string | null {
     item.mediaThumbnail?.$?.url,
     mediaImage?.$?.url,
     // Letterboxd and many blogs put the main picture as the first <img> of the content.
-    item.content?.match(/<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i)?.[1],
+    (item.content ?? item.summary)?.match(/<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i)?.[1],
   ];
   for (const candidate of candidates) {
     const url = absoluteHttpUrl(candidate, base);
     if (url) return url;
   }
   return null;
+}
+
+/** For summaries written as real XML elements (type="xhtml"), which have no snippet. */
+function withoutTags(xml: string | undefined): string | undefined {
+  return xml?.replace(/<[^>]*>/g, "");
 }
 
 function summarize(text: string | undefined): string | null {

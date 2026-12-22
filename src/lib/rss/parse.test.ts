@@ -113,4 +113,21 @@ After a gap</description></item>`),
     expect(feed.title).toBe("Atom");
     expect(feed.items[0]).toMatchObject({ guid: "urn:1", link: "https://example.com/e" });
   });
+
+  it("turns the HTML summary of an Atom entry into plain text", async () => {
+    const entry = (id: number, summary: string) => `<entry><id>urn:${id}</id><title>E</title>${summary}</entry>`;
+    const feed = await parseFeed(
+      `<feed xmlns="http://www.w3.org/2005/Atom"><title>Atom</title>
+        ${entry(1, `<summary type="html">\n  &lt;p&gt;Tom &amp;amp; &lt;a href="https://x.test"&gt;Jerry&lt;/a&gt;&lt;/p&gt;\n&lt;p&gt;&lt;img src="/cat.jpg"&gt;The end&lt;/p&gt;</summary>`)}
+        ${entry(2, `<summary type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Some <b>bold</b></p></div></summary>`)}
+        ${entry(3, `<summary>Plain text</summary>`)}
+      </feed>`,
+      feedUrl,
+    );
+    expect(feed.items[0].summary).toBe("Tom & Jerry\nThe end");
+    expect(feed.items[0].imageUrl).toBe("https://example.com/cat.jpg");
+    expect(feed.items[1].summary).not.toMatch(/<|>/);
+    expect(feed.items[1].summary).toContain("bold");
+    expect(feed.items[2].summary).toBe("Plain text");
+  });
 });
