@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createFolderInput, itemsQuery, subscribeInput, updateSubscriptionInput } from "./schemas";
+import { createFolderInput, followSuggestionsInput, itemsQuery, subscribeInput, updateSubscriptionInput } from "./schemas";
+import { SUGGESTED_FEEDS } from "./suggestions";
 
 describe("subscribeInput", () => {
   it.each([
@@ -19,6 +20,15 @@ describe("subscribeInput", () => {
 
   it("refuses a folder id that is not a uuid", () => {
     expect(subscribeInput.safeParse({ url: "https://x.org", folderId: "1 or 1=1" }).success).toBe(false);
+  });
+});
+
+describe("followSuggestionsInput", () => {
+  it("only accepts feeds from our own list", () => {
+    const [{ url }] = SUGGESTED_FEEDS;
+    expect(followSuggestionsInput.safeParse({ urls: [url] }).success).toBe(true);
+    expect(followSuggestionsInput.safeParse({ urls: [url, "https://example.org/feed"] }).success).toBe(false);
+    expect(followSuggestionsInput.safeParse({ urls: [] }).success).toBe(false);
   });
 });
 

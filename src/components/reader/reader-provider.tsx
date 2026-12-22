@@ -85,7 +85,7 @@ function useReaderState({ userName, feeds, folders, timeZone }: ServerData) {
 }
 
 /** True if the action worked. Otherwise tells the user why. */
-async function saved(action: Promise<{ ok: true } | { ok: false; error: string }>): Promise<boolean> {
+export async function saved(action: Promise<{ ok: true } | { ok: false; error: string }>): Promise<boolean> {
   try {
     const result = await action;
     if (!result.ok) toast.error(result.error);

@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, Star, type LucideIcon } from "lucide-react";
+import { Check, Newspaper, Rss, Star, type LucideIcon } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
-import { Button, Dialog, EmptyState, Kbd } from "@/design-system";
+import { Button, buttonClasses, Dialog, EmptyState, Kbd } from "@/design-system";
 import type { ItemListData } from "@/lib/reader/load";
 import type { ReaderItem } from "@/lib/reader/view";
 import { ItemSheet } from "./item-sheet";
@@ -13,10 +14,26 @@ import { SHORTCUTS, useShortcuts } from "./use-shortcuts";
 
 const VIEWS = { sections: ItemSections, grid: ItemGrid, tracks: TrackList };
 
-const EMPTY: Record<"read" | "starred", { icon: LucideIcon; title: string; text: string }> = {
-  read: { icon: Check, title: "All Caught Up", text: "New articles will appear here." },
-  starred: { icon: Star, title: "No Starred Items", text: "Star an article to keep it here." },
-};
+type Empty = { icon: LucideIcon; title: string; text: string; action?: React.ReactNode };
+
+/** Why a list is empty depends on what it lists. */
+function emptyState(filter: ListFilter, followsFeeds: boolean): Empty {
+  if (!followsFeeds) {
+    return {
+      icon: Rss,
+      title: "No Feeds Yet",
+      text: "Follow a few feeds to fill this list.",
+      action: (
+        <Link href="/feed" className={buttonClasses({ variant: "glass" })}>
+          Choose Feeds
+        </Link>
+      ),
+    };
+  }
+  if (filter.starred) return { icon: Star, title: "No Starred Items", text: "Star an article to keep it here." };
+  if (filter.unreadOnly) return { icon: Check, title: "All Caught Up", text: "New articles will appear here." };
+  return { icon: Newspaper, title: "No Articles", text: filter.folderId ? "The feeds of this folder have nothing to show yet." : "New articles will appear here." };
+}
 
 type Props = ItemListData & {
   filter: ListFilter;
@@ -80,7 +97,7 @@ export function ItemScreen({ page, opened, now, filter, view, header }: Props) {
     <>
       {header}
       {items.length === 0 ? (
-        <EmptyState {...EMPTY[filter.starred ? "starred" : "read"]} />
+        <EmptyState {...emptyState(filter, reader.feeds.length > 0)} />
       ) : (
         <div onFocus={(e) => setCursorId(e.target.closest<HTMLElement>("[data-item-id]")?.dataset.itemId ?? null)}>
           <View items={items} now={now} onOpen={open} />

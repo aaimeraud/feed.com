@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SUGGESTED_FEEDS } from "./suggestions";
 
 /*
  * Server-side validation of everything coming from the browser. HTML
@@ -19,6 +20,11 @@ export const subscribeInput = z.object({
     .transform((value) => (/^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`))
     .pipe(z.url({ protocol: /^https?$/, message: "Enter a valid http(s) address" })),
   folderId: id.nullish(),
+});
+
+/** Only addresses from our own list, so this can't be used to fetch many arbitrary sites at once. */
+export const followSuggestionsInput = z.object({
+  urls: z.array(z.enum(SUGGESTED_FEEDS.map((f) => f.url))).min(1, "Choose at least one feed").max(SUGGESTED_FEEDS.length),
 });
 
 export const subscriptionIdInput = z.object({ subscriptionId: id });

@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { folders, subscriptions } from "@/db/schema";
-import { addFeedByUrl } from "@/lib/rss/ingest";
+import { addFeedByUrl, FeedNotFoundError } from "@/lib/rss/ingest";
 import { notFound, ReaderError } from "./errors";
 
 /*
@@ -31,6 +31,18 @@ export async function subscribe(
     .returning();
   if (!subscription) throw new ReaderError("conflict", "You already follow this feed");
   return subscription;
+}
+
+/** Follows several feeds at once. One unreachable feed does not stop the others. */
+export async function subscribeToAll(userId: string, urls: string[]): Promise<{ failed: number }> {
+  const results = await Promise.allSettled(urls.map((url) => subscribe(userId, { url })));
+  const failures = results.flatMap((r) =>
+    // Already followed (a double click, another tab): what the user wanted is done.
+    r.status === "rejected" && !(r.reason instanceof ReaderError && r.reason.code === "conflict") ? [r.reason] : [],
+  );
+  for (const error of failures) console.error("Following a suggested feed failed:", error);
+  if (failures.length === urls.length) throw new FeedNotFoundError("We couldn't reach these feeds. Please try again.");
+  return { failed: failures.length };
 }
 
 export async function unsubscribe(userId: string, subscriptionId: string): Promise<void> {
