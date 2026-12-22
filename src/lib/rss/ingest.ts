@@ -32,6 +32,7 @@ export async function addFeedByUrl(input: string): Promise<Feed> {
     .values({
       url: feedUrl.href,
       title: parsed.title,
+      description: parsed.description,
       siteUrl: parsed.siteUrl,
       imageUrl: parsed.imageUrl,
       lastFetchedAt: new Date(),
@@ -57,6 +58,7 @@ export async function refreshFeed(feed: Feed): Promise<void> {
       .update(feeds)
       .set({
         title: parsed.title ?? feed.title,
+        description: parsed.description ?? feed.description,
         siteUrl: parsed.siteUrl ?? feed.siteUrl,
         imageUrl: parsed.imageUrl ?? feed.imageUrl,
         lastFetchedAt: new Date(),
@@ -125,6 +127,8 @@ async function saveItems(feedId: string, parsed: ParsedFeed): Promise<void> {
         publishedAt: sql`excluded.published_at`,
         summary: sql`excluded.summary`,
         imageUrl: sql`excluded.image_url`,
+        audioUrl: sql`excluded.audio_url`,
+        durationSeconds: sql`excluded.duration_seconds`,
         updatedAt: new Date(),
       },
     });
