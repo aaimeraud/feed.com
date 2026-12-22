@@ -28,9 +28,20 @@ $ bun dev
 
 ## Database
 
-- **ORM**: [Drizzle](https://orm.drizzle.team/), schema in `src/db/schema.ts`
+- **ORM**: [Drizzle](https://orm.drizzle.team/), schema in `src/db/schema/`
 - After changing the schema: `bun run db:generate` (writes a migration in `drizzle/`), then `bun run db:migrate`
 - Browse the data: `bun run db:studio`
+
+## Checks
+
+- Lint: `bun run lint`
+- Types: `bunx tsc --noEmit` (run `bunx next typegen` first on a fresh clone)
+- Tests: `bun run test`. They need the local database (`bun run db:up`) and use the separate `feed_test` database, which they wipe, so the dev data is safe.
+- Build: `bun run build`
+
+## Design system
+
+The components and their rules are described in [design-system/README.md](design-system/README.md). In development, `/design-system` shows every component.
 
 ## Cloning / Forking
 
