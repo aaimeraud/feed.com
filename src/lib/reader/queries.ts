@@ -13,13 +13,13 @@ const PAGE_SIZE = 50;
 const sortDate = sql`date_trunc('milliseconds', coalesce(${items.publishedAt}, ${items.createdAt}))`;
 const displayTitle = sql<string>`coalesce(${subscriptions.customTitle}, ${feeds.title}, ${feeds.url})`;
 
-/** Re-fetches the user's feeds that are older than 15 minutes. */
-export async function refreshUserFeeds(userId: string): Promise<void> {
+/** Re-fetches the user's feeds that are older than 15 minutes. Returns how many new articles arrived. */
+export async function refreshUserFeeds(userId: string): Promise<{ newItems: number }> {
   const rows = await db
     .select({ feedId: subscriptions.feedId })
     .from(subscriptions)
     .where(eq(subscriptions.userId, userId));
-  await refreshStaleFeeds(rows.map((r) => r.feedId));
+  return refreshStaleFeeds(rows.map((r) => r.feedId));
 }
 
 /** Folders and subscriptions with their unread counts, for the sidebar. */

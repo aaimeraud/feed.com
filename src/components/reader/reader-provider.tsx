@@ -6,6 +6,7 @@ import { toast, useInputModality } from "@/design-system";
 import { markAllReadAction, setReadAction, setStarredAction } from "@/lib/reader/actions";
 import { TIME_ZONE_COOKIE } from "@/lib/reader/dates";
 import type { ReaderFeed, ReaderFolder, ReaderItem } from "@/lib/reader/view";
+import { useAutoRefresh } from "./use-auto-refresh";
 import { usePlayer } from "./use-player";
 
 /*
@@ -112,6 +113,7 @@ export function ReaderProvider({ children, ...data }: ServerData & { children: R
   const router = useRouter();
   const reader = useReaderState(data);
   useInputModality();
+  useAutoRefresh(data.feeds.length > 0);
 
   // The server can't know the browser's time zone: tell it once, and again after a trip.
   useEffect(() => {
