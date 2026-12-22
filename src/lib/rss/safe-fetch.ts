@@ -102,7 +102,7 @@ export async function safeFetch(raw: string | URL): Promise<SafeResponse> {
       redirect: "manual",
       signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: {
-        "user-agent": "AimeRSS/1.0 (+RSS reader)",
+        "user-agent": "RRSS/1.0 (+RSS reader)",
         accept: "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.8, */*;q=0.5",
       },
     });

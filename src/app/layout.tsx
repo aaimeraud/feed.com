@@ -13,29 +13,30 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "AimeRSS", template: "%s | AimeRSS" },
+  title: { default: "RRSS", template: "%s | RRSS" },
   description: "Follow Letterboxd diaries, SoundCloud artists and any RSS feed in one beautiful reader.",
   keywords: ["RSS", "feeds", "Letterboxd", "Soundcloud", "movies", "music"],
   authors: [{ name: "Daniel" }],
   openGraph: {
     type: "website",
     url: "https://feed.fortundaniel.com",
-    title: "AimeRSS",
+    title: "RRSS",
     description: "A collection of RSS feeds from Letterboxd and Soundcloud",
-    siteName: "AimeRSS",
+    siteName: "RRSS",
     images: [
       {
         url: "https://i1.sndcdn.com/avatars-D5ZwRHDLgbBHRe6Q-sOTQaQ-original.jpg",
-        alt: "AimeRSS Logo",
+        alt: "RRSS Logo",
       },
     ],
   },
   // Installed on iOS: opens full screen with its own title and icon.
-  appleWebApp: { capable: true, title: "AimeRSS", statusBarStyle: "default" },
-  icons: { apple: "/app-icon/180" },
+  appleWebApp: { capable: true, title: "RRSS", statusBarStyle: "default" },
+  // iOS keeps this icon as is: web apps can't ship dark/tinted home-screen variants (tested: media queries are ignored).
+  icons: { apple: "/icons/apple-touch-icon.png" },
   twitter: {
     card: "summary",
-    title: "AimeRSS",
+    title: "RRSS",
     description: "A collection of RSS feeds",
   },
 };
@@ -59,7 +60,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full bg-[#f2f2f7] text-black selection:bg-[#007aff]/25 dark:bg-black dark:text-white">
+      <body className="min-h-full selection:bg-tint/25">
         {children}
       </body>
     </html>
