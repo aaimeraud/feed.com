@@ -1,10 +1,13 @@
 /* eslint-disable @next/next/no-img-element -- remote feed images, next/image not configured for every feed host */
 import { getDemoFeeds, getLatestItems } from "@/lib/reader/queries";
+import { SUGGESTED_FEEDS } from "@/lib/reader/suggestions";
+
+const offWall = new Set(SUGGESTED_FEEDS.filter((f) => f.offWall).map((f) => f.url));
 
 /** Up to `count` picture URLs from the demo feeds; an empty list if the database is unreachable. */
 async function demoPictures(count: number): Promise<string[]> {
   try {
-    const feeds = await getDemoFeeds();
+    const feeds = (await getDemoFeeds()).filter((f) => !offWall.has(f.url));
     const items = await getLatestItems(feeds.map((f) => f.id), 200);
     return items.flatMap((i) => (i.imageUrl ? [i.imageUrl] : [])).slice(0, count);
   } catch (error) {
