@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { ItemScreen } from "@/components/reader/item-screen";
+import { TodayHeader } from "@/components/reader/today-header";
+import { loadItemList, loadReader } from "@/lib/reader/load";
 
-export const metadata: Metadata = { title: "Your feed" };
+export const metadata: Metadata = { title: "Today" };
 
-// Placeholder until the UI PR: proves the protected area works.
-export default function FeedPage() {
-  return (
-    <main className="py-8">
-      <h1 className="text-3xl font-bold">Your feed</h1>
-      <p>Your subscriptions will appear here.</p>
-    </main>
-  );
+export default async function TodayPage({ searchParams }: PageProps<"/feed">) {
+  const [{ folder, item }, { folders }] = await Promise.all([searchParams, loadReader()]);
+  // Only the user's own folders: an unknown id in the URL shows everything.
+  const folderId = folders.find((f) => f.id === folder)?.id;
+  const filter = { folderId };
+  const data = await loadItemList(filter, item);
+  return <ItemScreen key={folderId} {...data} filter={filter} view="sections" header={<TodayHeader now={data.now} folderId={folderId} />} />;
 }
