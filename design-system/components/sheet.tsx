@@ -16,6 +16,8 @@ type Props = {
   actions?: React.ReactNode;
   /** Width of the content: md for text, lg when a picture sits beside it. */
   size?: "md" | "lg";
+  /** Element that gets the focus once closed. By default, the one that had it before. */
+  finalFocus?: () => HTMLElement | null;
   children: React.ReactNode;
 };
 
@@ -24,7 +26,7 @@ type Props = {
  * Escape closes it at once, as keyboard actions don't animate.
  * Base UI keeps focus inside, locks the page scroll, and gives focus back on close.
  */
-export function Sheet({ open, onClose, label, backLabel = "Back", actions, size = "md", children }: Props) {
+export function Sheet({ open, onClose, label, backLabel = "Back", actions, size = "md", finalFocus, children }: Props) {
   // The parent usually clears the content in onClose, so it must run after the exit, not before.
   const [closing, setClosing] = useState(false);
 
@@ -38,7 +40,7 @@ export function Sheet({ open, onClose, label, backLabel = "Back", actions, size 
         onClose();
       }}>
       <Dialog.Portal>
-        <Dialog.Popup aria-label={label} className="sheet fixed inset-0 z-50 overflow-y-auto bg-canvas text-label outline-none">
+        <Dialog.Popup aria-label={label} finalFocus={finalFocus} className="sheet fixed inset-0 z-50 overflow-y-auto bg-canvas text-label outline-none">
           <div className="scroll-edge sticky top-0 z-10 flex items-center gap-2 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
             <Dialog.Close render={<BackButton />}>{backLabel}</Dialog.Close>
             <div className="ml-auto flex items-center gap-2">{actions}</div>

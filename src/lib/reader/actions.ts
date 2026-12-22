@@ -19,11 +19,11 @@ import * as subscriptions from "./subscriptions";
  * https://nextjs.org/docs/app/getting-started/mutating-data
  */
 
-async function run<T>(work: () => Promise<T>): Promise<ActionResult<T>> {
+async function run<T>(work: () => Promise<T>, { refresh = true } = {}): Promise<ActionResult<T>> {
   try {
     const data = await work();
-    // The sidebar counts and lists live in the (app) layout: refresh all of it.
-    revalidatePath("/", "layout");
+    // The feeds and their counts live in the (app) layout: refresh all of it.
+    if (refresh) revalidatePath("/", "layout");
     return { ok: true, data };
   } catch (error) {
     return { ok: false, error: toUserMessage(error) };
@@ -100,12 +100,16 @@ export async function deleteFolderAction(input: unknown) {
   });
 }
 
+// Read and starred are already shown by the browser before the server answers. Refreshing here
+// would also remove an article from the Unread list at the very moment it is opened.
+const optimistic = { refresh: false };
+
 export async function setReadAction(input: unknown) {
   const user = await requireUser();
   return run(async () => {
     const { itemId, read } = schemas.setReadInput.parse(input);
     await itemStates.setRead(user.id, itemId, read);
-  });
+  }, optimistic);
 }
 
 export async function setStarredAction(input: unknown) {
@@ -113,7 +117,7 @@ export async function setStarredAction(input: unknown) {
   return run(async () => {
     const { itemId, starred } = schemas.setStarredInput.parse(input);
     await itemStates.setStarred(user.id, itemId, starred);
-  });
+  }, optimistic);
 }
 
 export async function markAllReadAction(input: unknown) {

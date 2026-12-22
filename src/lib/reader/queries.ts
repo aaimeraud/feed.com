@@ -5,8 +5,12 @@ import { refreshStaleFeeds } from "@/lib/rss/ingest";
 
 const PAGE_SIZE = 50;
 
-// Some feeds have no dates: fall back to when we first saw the item.
-const sortDate = sql`coalesce(${items.publishedAt}, ${items.createdAt})`;
+/*
+ * Some feeds have no dates: fall back to when we first saw the item.
+ * Cut to the millisecond because the cursor goes through a JavaScript Date, which has no
+ * microseconds: without this, items saved at the same instant were skipped between two pages.
+ */
+const sortDate = sql`date_trunc('milliseconds', coalesce(${items.publishedAt}, ${items.createdAt}))`;
 const displayTitle = sql<string>`coalesce(${subscriptions.customTitle}, ${feeds.title}, ${feeds.url})`;
 
 /** Re-fetches the user's feeds that are older than 15 minutes. */
@@ -32,8 +36,17 @@ export async function getSidebar(userId: string) {
         feedId: feeds.id,
         folderId: subscriptions.folderId,
         title: displayTitle,
+        customTitle: subscriptions.customTitle,
+        feedTitle: feeds.title,
+        url: feeds.url,
+        description: feeds.description,
         siteUrl: feeds.siteUrl,
         imageUrl: feeds.imageUrl,
+        latestItemImage: sql<string | null>`(
+          select latest.image_url from items latest
+          where latest.feed_id = ${feeds.id} and latest.image_url is not null
+          order by latest.published_at desc nulls last limit 1
+        )`,
         isPublic: subscriptions.isPublic,
         lastError: feeds.lastError,
         unread: sql<number>`count(${items.id}) filter (where ${itemStates.readAt} is null)`.mapWith(
@@ -89,7 +102,27 @@ export async function getItems(userId: string, filter: ItemFilter = {}) {
     conditions.push(sql`(${sortDate}, ${items.id}) < (${cursor.date.toISOString()}::timestamptz, ${cursor.id}::uuid)`);
   }
 
-  const rows = await db
+  const rows = await selectItems(userId, and(...conditions))
+    .orderBy(desc(sortDate), desc(items.id))
+    // One extra row tells us whether a next page exists.
+    .limit(PAGE_SIZE + 1);
+
+  const page = rows.slice(0, PAGE_SIZE);
+  const last = page.at(-1);
+  return {
+    items: page,
+    nextCursor: rows.length > PAGE_SIZE && last ? encodeCursor(last.sortDate, last.id) : null,
+  };
+}
+
+/** One article, for a direct link to it. Null when the user does not follow its feed. */
+export async function getItem(userId: string, itemId: string) {
+  const [row] = await selectItems(userId, eq(items.id, itemId)).limit(1);
+  return row ?? null;
+}
+
+function selectItems(userId: string, where: SQL | undefined) {
+  return db
     .select({
       id: items.id,
       feedId: items.feedId,
@@ -99,6 +132,8 @@ export async function getItems(userId: string, filter: ItemFilter = {}) {
       author: items.author,
       summary: items.summary,
       imageUrl: items.imageUrl,
+      audioUrl: items.audioUrl,
+      durationSeconds: items.durationSeconds,
       publishedAt: items.publishedAt,
       sortDate: sql<Date>`${sortDate}`.mapWith(items.createdAt),
       readAt: itemStates.readAt,
@@ -112,17 +147,7 @@ export async function getItems(userId: string, filter: ItemFilter = {}) {
     )
     .innerJoin(feeds, eq(feeds.id, items.feedId))
     .leftJoin(itemStates, and(eq(itemStates.itemId, items.id), eq(itemStates.userId, userId)))
-    .where(and(...conditions))
-    .orderBy(desc(sortDate), desc(items.id))
-    // One extra row tells us whether a next page exists.
-    .limit(PAGE_SIZE + 1);
-
-  const page = rows.slice(0, PAGE_SIZE);
-  const last = page.at(-1);
-  return {
-    items: page,
-    nextCursor: rows.length > PAGE_SIZE && last ? encodeCursor(last.sortDate, last.id) : null,
-  };
+    .where(where);
 }
 
 /** Public profile: only what the user chose to share (is_public subscriptions). */
