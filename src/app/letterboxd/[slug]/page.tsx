@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   keywords: ["movies", "Letterboxd", "reviews", "film"],
   openGraph: {
     type: "website",
-    url: "https://feed.fortundaniel.com/letterboxd/",
+    url: "https://feed.fortunedaniel.com/letterboxd/",
     title: "Letterboxd",
     description: "Browse my curated Letterboxd movie collections",
     images: [

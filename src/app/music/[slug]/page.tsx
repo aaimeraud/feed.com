@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   keywords: ["music", "Soundcloud", "tracks", "audio"],
   openGraph: {
     type: "website",
-    url: "https://feed.fortundaniel.com/music/",
+    url: "https://feed.fortunedaniel.com/music/",
     title: "Soundcloud Tracks",
     description: "My latest Soundcloud tracks and music releases",
     images: [

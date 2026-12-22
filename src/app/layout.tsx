@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Daniel" }],
   openGraph: {
     type: "website",
-    url: "https://feed.fortundaniel.com",
+    url: "https://feed.fortunedaniel.com",
     title: "RRSS",
     description: "A collection of RSS feeds from Letterboxd and Soundcloud",
     siteName: "RRSS",
