@@ -36,6 +36,9 @@ export type ReaderFeed = {
   broken: boolean;
 };
 
+/** What is needed to name a feed on screen. */
+export type FeedIdentity = Pick<ReaderFeed, "id" | "title" | "imageUrl" | "platform">;
+
 export type ReaderFolder = { id: string; name: string };
 
 /** One page of articles, and where the next one starts. */

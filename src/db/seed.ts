@@ -1,5 +1,8 @@
+import { inArray } from "drizzle-orm";
+import { SUGGESTED_FEEDS } from "@/lib/reader/suggestions";
+import { refreshStaleFeeds, STALE_AFTER_MS } from "@/lib/rss/ingest";
 import { db } from "./index";
-import { feeds } from "./schema";
+import { feeds, items } from "./schema";
 
 // The feeds the site used to hardcode, now shown as demo feeds on the landing page.
 const demoFeeds = [
@@ -12,15 +15,37 @@ const demoFeeds = [
   },
 ];
 
+// The feeds whose articles visitors can read on the landing page.
+const landingFeeds = SUGGESTED_FEEDS.filter((f) => f.onLanding);
+
 async function main() {
-  const inserted = await db
+  const before = await db.$count(feeds);
+  await db
     .insert(feeds)
     .values(demoFeeds.map((f) => ({ ...f, isDemo: true })))
     // Safe to run twice: existing URLs are left as they are.
-    .onConflictDoNothing({ target: feeds.url })
-    .returning({ url: feeds.url });
+    .onConflictDoNothing({ target: feeds.url });
 
-  console.log(`Seeded ${inserted.length} demo feed(s).`);
+  const landing = await db
+    .insert(feeds)
+    .values(landingFeeds.map(({ url, title }) => ({ url, title, isDemo: true })))
+    // A feed that someone already follows must become a demo feed too,
+    // or the daily refresh would drop it once they unfollow it.
+    .onConflictDoUpdate({ target: feeds.url, set: { isDemo: true } })
+    .returning({ id: feeds.id });
+  console.log(`Added ${(await db.$count(feeds)) - before} feed(s).`);
+
+  const ids = landing.map((f) => f.id);
+  await refreshStaleFeeds(ids);
+  const filled = await db.selectDistinct({ feedId: items.feedId }).from(items).where(inArray(items.feedId, ids));
+  const stored = await db.select().from(feeds).where(inArray(feeds.id, ids));
+  const empty = stored.filter((f) => !filled.some((row) => row.feedId === f.id));
+  if (empty.length > 0) {
+    const reasons = empty.map((f) => `${f.url}: ${f.lastError ?? "no article in the feed"}`).join("\n");
+    // A feed just tried, even in vain, is not downloaded again before then.
+    throw new Error(`No article for:\n${reasons}\nWait ${STALE_AFTER_MS / 60_000} minutes before running the seed again.`);
+  }
+
   process.exit(0);
 }
 

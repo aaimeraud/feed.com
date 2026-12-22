@@ -24,7 +24,7 @@ type Props = {
 };
 
 /** Card with a 4:5 picture and a fixed two-line title, so every card in a grid has the same height. */
-export function MediaCard({ title, eyebrow, meta, image, fallbackIcon: Icon = Newspaper, unread = false, onClick, actions, index, selected = false }: Props) {
+export function MediaCard({ title, eyebrow, meta, image, fallbackIcon: Icon = Newspaper, unread, onClick, actions, index, selected = false }: Props) {
   return (
     <article
       style={index === undefined ? undefined : ({ "--i": index } as React.CSSProperties)}
@@ -47,11 +47,11 @@ export function MediaCard({ title, eyebrow, meta, image, fallbackIcon: Icon = Ne
         <div className="flex flex-1 flex-col p-3">
           {eyebrow && (
             <p className="flex items-center gap-1.5 text-caption font-medium text-secondary">
-              <Dot visible={unread} />
+              <Dot visible={unread ?? false} />
               <span className="truncate">{eyebrow}</span>
             </p>
           )}
-          <h3 className={cx("mt-0.5 line-clamp-2 min-h-[2.5em] text-subhead font-semibold leading-[1.25] text-label transition-opacity duration-200", !unread && "opacity-50")}>{title}</h3>
+          <h3 className={cx("mt-0.5 line-clamp-2 min-h-[2.5em] text-subhead font-semibold leading-[1.25] text-label transition-opacity duration-200", unread === false && "opacity-50")}>{title}</h3>
           {meta && <p className="mt-1 text-caption text-secondary">{meta}</p>}
         </div>
       </button>
