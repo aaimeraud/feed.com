@@ -17,6 +17,11 @@ import { timestamps } from "./columns";
  * A feed is stored once per URL and shared by every subscriber, so a popular
  * feed is fetched once instead of once per user. Per-user data (folder,
  * custom title, read/starred) lives in `subscriptions` and `item_states`.
+ *
+ * Row Level Security (RLS) is on for every table, without any policy: Supabase also
+ * publishes tables through a web API, and this closes it completely. The app is not
+ * affected: it connects as the owner of the tables, whom RLS does not restrict. Its own
+ * queries keep each user to their data.
  */
 
 export const feeds = pgTable("feeds", {
@@ -33,7 +38,7 @@ export const feeds = pgTable("feeds", {
   // Last fetch failure, kept so the UI can explain why a feed is stale.
   lastError: text("last_error"),
   ...timestamps,
-});
+}).enableRLS();
 
 export const folders = pgTable(
   "folders",
@@ -47,7 +52,7 @@ export const folders = pgTable(
     ...timestamps,
   },
   (t) => [unique("folders_user_name_unique").on(t.userId, t.name)],
-);
+).enableRLS();
 
 export const subscriptions = pgTable(
   "subscriptions",
@@ -69,7 +74,7 @@ export const subscriptions = pgTable(
     unique("subscriptions_user_feed_unique").on(t.userId, t.feedId),
     index("subscriptions_feed_id_idx").on(t.feedId),
   ],
-);
+).enableRLS();
 
 export const items = pgTable(
   "items",
@@ -96,7 +101,7 @@ export const items = pgTable(
     unique("items_feed_guid_unique").on(t.feedId, t.guid),
     index("items_feed_published_idx").on(t.feedId, t.publishedAt),
   ],
-);
+).enableRLS();
 
 export const itemStates = pgTable(
   "item_states",
@@ -112,4 +117,4 @@ export const itemStates = pgTable(
     starredAt: timestamp("starred_at", { withTimezone: true }),
   },
   (t) => [primaryKey({ columns: [t.userId, t.itemId] })],
-);
+).enableRLS();

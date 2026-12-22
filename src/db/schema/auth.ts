@@ -18,7 +18,7 @@ export const user = pgTable("user", {
   username: text("username").unique(),
   displayUsername: text("display_username"),
   ...timestamps,
-});
+}).enableRLS();
 
 export const session = pgTable(
   "session",
@@ -34,7 +34,7 @@ export const session = pgTable(
     ...timestamps,
   },
   (t) => [index("session_user_id_idx").on(t.userId)],
-);
+).enableRLS();
 
 export const account = pgTable(
   "account",
@@ -56,7 +56,7 @@ export const account = pgTable(
     ...timestamps,
   },
   (t) => [index("account_user_id_idx").on(t.userId)],
-);
+).enableRLS();
 
 export const verification = pgTable("verification", {
   id: text("id").primaryKey(),
@@ -64,4 +64,4 @@ export const verification = pgTable("verification", {
   value: text("value").notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   ...timestamps,
-});
+}).enableRLS();
