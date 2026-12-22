@@ -1,0 +1,421 @@
+/*
+ * Glass UI design system: tokens, materials and motion.
+ * Needs Tailwind CSS v4. Import it from your main stylesheet, after Tailwind:
+ *
+ *   @import "tailwindcss";
+ *   @import "../design-system/styles.css";
+ *   @source "../design-system";
+ *
+ * Colours follow Apple's iOS system palette: https://developer.apple.com/design/human-interface-guidelines/color
+ * Motion follows Emil Kowalski's rules: only transform/opacity, ease-out to enter, never ease-in,
+ * UI under 300ms (sheets excepted), exits faster than entrances, nothing animates from the keyboard.
+ */
+
+/* ---------- Tokens ---------- */
+
+/* Raw values, switched for dark mode. Change a colour here and every component follows. */
+:root {
+  --ds-canvas: #f2f2f7;
+  --ds-card: #ffffff;
+  --ds-fill: rgb(118 118 128 / 0.12);
+  --ds-label: #000000;
+  --ds-secondary: rgb(60 60 67 / 0.6);
+  --ds-tertiary: rgb(60 60 67 / 0.3);
+  --ds-separator: rgb(60 60 67 / 0.15);
+  --ds-tint: #007aff;
+  --ds-destructive: #ff3b30;
+  --ds-highlight: rgb(0 0 0 / 0.05);
+  --ds-selected: rgb(0 0 0 / 0.06);
+  color-scheme: light dark;
+}
+
+/* Dark: follows the system, or force it with <html data-theme="dark"> (and light with data-theme="light"). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ds-canvas: #000000;
+    --ds-card: #1c1c1e;
+    --ds-fill: rgb(118 118 128 / 0.24);
+    --ds-label: #ffffff;
+    --ds-secondary: rgb(235 235 245 / 0.6);
+    --ds-tertiary: rgb(235 235 245 / 0.3);
+    --ds-separator: rgb(84 84 88 / 0.45);
+    --ds-tint: #0a84ff;
+    --ds-destructive: #ff453a;
+    --ds-highlight: rgb(255 255 255 / 0.1);
+    --ds-selected: rgb(255 255 255 / 0.15);
+  }
+}
+:root[data-theme="dark"] {
+  --ds-canvas: #000000;
+  --ds-card: #1c1c1e;
+  --ds-fill: rgb(118 118 128 / 0.24);
+  --ds-label: #ffffff;
+  --ds-secondary: rgb(235 235 245 / 0.6);
+  --ds-tertiary: rgb(235 235 245 / 0.3);
+  --ds-separator: rgb(84 84 88 / 0.45);
+  --ds-tint: #0a84ff;
+  --ds-destructive: #ff453a;
+  --ds-highlight: rgb(255 255 255 / 0.1);
+  --ds-selected: rgb(255 255 255 / 0.15);
+}
+
+/*
+ * Tailwind names for the tokens: text-label, bg-card, divide-separator, ease-out, text-body…
+ * "inline" keeps the var() reference, so the dark values above apply.
+ */
+@theme inline {
+  --color-canvas: var(--ds-canvas);
+  --color-card: var(--ds-card);
+  --color-fill: var(--ds-fill);
+  --color-label: var(--ds-label);
+  --color-secondary: var(--ds-secondary);
+  --color-tertiary: var(--ds-tertiary);
+  --color-separator: var(--ds-separator);
+  --color-tint: var(--ds-tint);
+  --color-destructive: var(--ds-destructive);
+  --color-highlight: var(--ds-highlight);
+  --color-selected: var(--ds-selected);
+}
+
+@theme {
+  /* SF Pro on Apple devices, the system font elsewhere. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+
+  /* iOS type scale (text-large-title, text-body…). */
+  --text-large-title: 2.125rem;
+  --text-large-title--line-height: 1.2;
+  --text-large-title--letter-spacing: -0.02em;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.3;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.35;
+  --text-subhead: 0.9375rem;
+  --text-subhead--line-height: 1.35;
+  --text-footnote: 0.8125rem;
+  --text-footnote--line-height: 1.35;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.3;
+  --text-tab: 0.625rem;
+  --text-tab--line-height: 1.2;
+
+  /* Motion curves (replace Tailwind's ease-out / ease-in-out, which are too soft). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ---------- Base ---------- */
+
+@layer base {
+  body {
+    background: var(--ds-canvas);
+    color: var(--ds-label);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  a {
+    /* No 300ms double-tap delay on phones. */
+    touch-action: manipulation;
+  }
+}
+
+/* ---------- Materials ("liquid glass") ---------- */
+
+@layer components {
+  /* Clear glass: bars, toolbars, panels. */
+  .glass {
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.42));
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgb(255 255 255 / 0.65);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 -1px 0 rgb(0 0 0 / 0.04),
+      0 8px 32px rgb(0 0 0 / 0.12);
+  }
+
+  /* Smoked glass: controls placed on pictures. */
+  .glass-dark {
+    background: linear-gradient(160deg, rgb(40 40 44 / 0.45), rgb(0 0 0 / 0.3));
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgb(255 255 255 / 0.22);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      0 4px 16px rgb(0 0 0 / 0.2);
+    color: white;
+  }
+
+  /* Tinted glass: the main action of a screen. */
+  .glass-tint {
+    background: linear-gradient(160deg, rgb(40 140 255 / 0.95), rgb(0 110 245 / 0.9));
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgb(255 255 255 / 0.25);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      0 6px 20px rgb(0 122 255 / 0.3);
+    color: white;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .glass {
+      background: linear-gradient(160deg, rgb(60 60 66 / 0.6), rgb(28 28 30 / 0.45));
+      border-color: rgb(255 255 255 / 0.14);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.18),
+        inset 0 -1px 0 rgb(0 0 0 / 0.3),
+        0 8px 32px rgb(0 0 0 / 0.5);
+    }
+  }
+  :root[data-theme="dark"] .glass {
+    background: linear-gradient(160deg, rgb(60 60 66 / 0.6), rgb(28 28 30 / 0.45));
+    border-color: rgb(255 255 255 / 0.14);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      inset 0 -1px 0 rgb(0 0 0 / 0.3),
+      0 8px 32px rgb(0 0 0 / 0.5);
+  }
+}
+
+/* ---------- Scroll edge ---------- */
+
+@layer components {
+  /*
+   * For sticky headers: content fades and blurs as it slides underneath, with no hard line.
+   * The layer starts a little above the header, so it never cuts the shadow of what precedes it in two,
+   * and fades out inside the header's bottom padding (12px or more), so it never veils what follows.
+   * Needs a positioned element with a z-index.
+   */
+  .scroll-edge::before {
+    content: "";
+    position: absolute;
+    inset: -16px 0 0;
+    z-index: -1;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--ds-canvas) 85%, transparent);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    -webkit-mask-image: linear-gradient(transparent, black 16px, black calc(100% - 12px), transparent);
+    mask-image: linear-gradient(transparent, black 16px, black calc(100% - 12px), transparent);
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@layer components {
+  /* Press feedback on pointer-down. Also carries the element's fades: a Tailwind transition-* utility would replace this list. */
+  .press {
+    transition:
+      transform 160ms var(--ease-out),
+      opacity 200ms var(--ease-out),
+      background-color 200ms var(--ease-out),
+      color 200ms var(--ease-out);
+  }
+  .press:active {
+    transform: scale(0.96);
+  }
+  .press-card {
+    transition: transform 160ms var(--ease-out);
+  }
+  .press-card:active {
+    transform: scale(0.98);
+  }
+
+  /*
+   * Entrances. fill-mode "backwards": hidden during the delay, but no transform held afterwards
+   * (a held transform would override :active and trap position: fixed children).
+   */
+  .enter-rise {
+    /* Staggered rise: set --i (0, 1, 2…) on each element. Capped so long lists don't wait. */
+    animation: ds-rise 320ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 9) * 35ms);
+  }
+  .enter-push {
+    animation: ds-push 300ms var(--ease-out) backwards;
+  }
+  .enter-pop {
+    animation: ds-pop-back 300ms var(--ease-out) backwards;
+  }
+  .materialize {
+    /* A glass panel arriving: scale + lift + fade together. */
+    animation: ds-materialize 500ms var(--ease-out) backwards;
+  }
+  .enter-fade-slow {
+    animation: ds-fade 900ms var(--ease-out) backwards;
+  }
+
+  /*
+   * Sheet, dialog and backdrop. Base UI sets [data-starting-style] on the first frame and
+   * [data-ending-style] during the exit, then unmounts once the transition is over.
+   */
+  .sheet {
+    transition:
+      opacity 300ms var(--ease-out),
+      transform 300ms var(--ease-out);
+  }
+  .sheet[data-starting-style] {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+  .sheet[data-ending-style] {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+    transition-duration: 200ms;
+    /* The page underneath answers at once, without waiting for the exit. */
+    pointer-events: none;
+  }
+
+  .dialog {
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
+  }
+  .dialog:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  .backdrop {
+    transition: opacity 200ms var(--ease-out);
+  }
+  .backdrop:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+  :is(.dialog, .backdrop)[data-ending-style] {
+    transition-duration: 150ms;
+  }
+
+  /* Selection pill sliding between tabs (moving on screen = ease-in-out). */
+  .tab-pill {
+    transition: transform 280ms var(--ease-in-out);
+  }
+
+  /* Small "pop" when something becomes active (a star). Delight tier: a tiny overshoot is allowed. */
+  .pop {
+    animation: ds-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+@keyframes ds-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes ds-push {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes ds-pop-back {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+@keyframes ds-materialize {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+@keyframes ds-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ds-pop {
+  0% {
+    transform: scale(0.7);
+  }
+}
+
+/* Keyboard users move fast: no motion on keyboard-triggered changes (see useInputModality). */
+html[data-input="keyboard"] :is(.sheet, .dialog, .backdrop) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Fewer and gentler: keep the fades, drop the movement. */
+  .press:active,
+  .press-card:active {
+    transform: none;
+  }
+  .enter-rise,
+  .enter-push,
+  .enter-pop,
+  .materialize {
+    animation-name: ds-fade;
+    animation-delay: 0ms;
+  }
+  :is(.sheet, .dialog):is([data-starting-style], [data-ending-style]) {
+    transform: none;
+  }
+  .tab-pill {
+    transition: none;
+  }
+  .pop {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--ds-card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-dark {
+    background: rgb(0 0 0 / 0.75);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .scroll-edge::before {
+    background: var(--ds-canvas);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* "Increase contrast": near-solid surfaces, visible borders, stronger secondary text. */
+@media (prefers-contrast: more) {
+  /* Repeated :root: must win over the dark-mode selectors above. */
+  :root:root:root {
+    --ds-secondary: color-mix(in srgb, var(--ds-label) 80%, transparent);
+    --ds-separator: color-mix(in srgb, var(--ds-label) 40%, transparent);
+  }
+  .glass,
+  :root:root:root .glass {
+    background: var(--ds-card);
+    border-color: color-mix(in srgb, var(--ds-label) 60%, transparent);
+  }
+  .glass-dark {
+    background: rgb(0 0 0 / 0.85);
+    border-color: white;
+  }
+  .glass-tint {
+    /* Apple's accessible blue: white text reads at more than 7:1. */
+    background: #0040dd;
+    border-color: white;
+  }
+}
+
+/* ---------- Monogram (letter avatar) ---------- */
+
+/*
+ * The letter follows the circle's width (cqw, needs a @container parent), and text-box trims
+ * the line box to the capital height, so grid centring centres the letter itself.
+ */
+.monogram {
+  font-size: 42cqw;
+  font-weight: 600;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+@supports not (text-box: trim-both cap alphabetic) {
+  .monogram {
+    translate: 0 0.07em;
+  }
+}

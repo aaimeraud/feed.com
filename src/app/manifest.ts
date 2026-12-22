@@ -4,8 +4,8 @@ import type { MetadataRoute } from "next";
 // Docs: https://nextjs.org/docs/app/api-reference/file-conventions/metadata/manifest
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "AimeRSS",
-    short_name: "AimeRSS",
+    name: "RRSS",
+    short_name: "RRSS",
     description: "Your RSS feeds, beautifully.",
     start_url: "/feed",
     scope: "/",
@@ -13,9 +13,10 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#f2f2f7",
     theme_color: "#f2f2f7",
     icons: [
-      { src: "/app-icon/192", sizes: "192x192", type: "image/png" },
-      { src: "/app-icon/512", sizes: "512x512", type: "image/png" },
-      { src: "/app-icon/512", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      // Made in Icon Composer (rrss-assets), resized into public/icons.
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }
